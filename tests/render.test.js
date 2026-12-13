@@ -82,6 +82,23 @@ export const tests = [
     },
   },
   {
+    name: 'cardLabel alarmClock 自定义星期不再称每天',
+    fn() {
+      const d = node('x', 'alarmClock', { props: { type: 'periodicAlarm', isSunset: false, hour: 7, minute: 30, second: 0, filter: { day: [1, 2, 3, 4, 5] } } });
+      const label = cardLabel(d);
+      if (!label.includes('07:30') || !label.includes('周一') || label.includes('每天')) throw new Error(`标签: ${label}`);
+    },
+  },
+  {
+    name: 'cardLabel alarmClock inHoliday 显示法定工作日/节假日',
+    fn() {
+      const work = cardLabel(node('x', 'alarmClock', { props: { type: 'periodicAlarm', isSunset: false, hour: 8, minute: 0, second: 0, filter: { inHoliday: false } } }));
+      if (!work.includes('法定工作日')) throw new Error(`标签: ${work}`);
+      const holiday = cardLabel(node('x', 'alarmClock', { props: { type: 'sunset', isSunset: true, offset: -15, latitude: 31.2, longitude: 121.4, filter: { inHoliday: true } } }));
+      if (!holiday.includes('法定节假日') || !holiday.includes('日落前 15 分钟')) throw new Error(`标签: ${holiday}`);
+    },
+  },
+  {
     name: '节点头部分类着色 class(供深色主题覆盖)',
     fn() {
       const svg = renderRuleSvg(rule, layoutGraph(rule));

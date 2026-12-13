@@ -27,23 +27,35 @@ const trunc = (s, n) => {
 };
 
 // 定时/日出日落卡摘要:固定时刻显示每天 HH:MM;日出日落按 offset 正负显示前/后 N 分钟。
-// 依据 node-catalog.md「时间日期的 canonical 编码」:offset 是有符号整数分钟,负=前,正=后。
+// 依据 node-catalog.md「时间日期的 canonical 编码」:offset 是有符号整数分钟,负=前,正=后;
+// filter 非空时附日期限定(法定工作日/节假日/自定义星期,0=周日),不再称"每天"。
+const WEEK_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+function filterText(f) {
+  if (!f || typeof f !== 'object') return '';
+  if (Array.isArray(f.day) && f.day.length > 0) return `(${f.day.map((d) => WEEK_CN[d] ?? d).join('、')})`;
+  if (f.inHoliday === true) return '(法定节假日)';
+  if (f.inHoliday === false) return '(法定工作日)';
+  return '';
+}
+
 function alarmClockText(p) {
+  const f = filterText(p.filter);
   if (p.type === 'periodicAlarm') {
     if (typeof p.hour === 'number' && typeof p.minute === 'number') {
       const hh = String(p.hour).padStart(2, '0');
       const mm = String(p.minute).padStart(2, '0');
-      return `每天 ${hh}:${mm}`;
+      return f ? `${hh}:${mm}${f}` : `每天 ${hh}:${mm}`;
     }
     return '定时';
   }
   if (p.type === 'sunset') {
     const kind = p.isSunset ? '日落' : '日出';
     const off = typeof p.offset === 'number' ? p.offset : 0;
-    if (off === 0) return kind;
-    return off < 0 ? `${kind}前 ${-off} 分钟` : `${kind}后 ${off} 分钟`;
+    const base = off === 0 ? kind : off < 0 ? `${kind}前 ${-off} 分钟` : `${kind}后 ${off} 分钟`;
+    return base + f;
   }
-  return '定时/日出日落';
+  return '定时(未知类型)';
 }
 
 export function paramText(node) {
