@@ -8,8 +8,8 @@
  The main branch is always `master`. It is protected; all changes must go through a PR.
 - 开发分支固定为 `slave`。新开发从 `master` 检出 `slave` 分支;如果 `slave` 已被占用,则依次使用 `america-slave`、`oceania-slave`、`africa-slave`、`europe-slave`、`asia-slave`。
  The development branch is always `slave`. Check out `slave` from `master`; if taken, use the continent-prefixed fallbacks in that order.
-- 开发完毕后提 PR 到 `master`,检查通过并合并后删除该 `slave` 分支。
- When development is done, open a PR targeting `master`; delete the `slave` branch after checks pass and the merge completes.
+- 开发完毕后推送到远程 `slave` 分支即可;本次开发不发 PR、不合并 `master`,后续处理由用户决定。
+ When development is done, push the `slave` branch to the remote; do not open a PR or merge into `master` for this round — the follow-up is the user's call.
 - 是否打 tag 以及 tag 版本号(`vX.Y.Z`)根据本次修改的内容决定。
  Whether to tag and which version (`vX.Y.Z`) is decided by the content of the change.
 
