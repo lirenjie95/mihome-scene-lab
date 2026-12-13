@@ -176,6 +176,29 @@ export const tests = [
     },
   },
   {
+    name: 'alarmClock filter inHoliday 两种形态合法零 issue',
+    fn() {
+      for (const filter of [{ inHoliday: false }, { inHoliday: true }]) {
+        const issues = validateNode(node('alarmClock', { type: 'sunset', isSunset: true, offset: 0, latitude: 31.2, longitude: 121.4, filter }));
+        if (issues.length !== 0) throw new Error(`filter=${JSON.stringify(filter)} 应有 0 issue: ${JSON.stringify(issues)}`);
+      }
+    },
+  },
+  {
+    name: 'deviceInput 事件过滤非对象条目报错',
+    fn() {
+      const issues = validateNode(node('deviceInput', { did: 'd1', siid: 2, eiid: 1, arguments: [null] }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('arguments[0]') && i.text.includes('对象'))) throw new Error(`非对象报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'deviceOutput ins 非对象条目报错',
+    fn() {
+      const issues = validateNode(node('deviceOutput', { did: 'd1', siid: 7, aiid: 4, ins: [42] }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('ins[0]') && i.text.includes('对象'))) throw new Error(`非对象报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
     name: 'alarmClock filter inHoliday 与 day 同时给出报错',
     fn() {
       const issues = validateNode(node('alarmClock', { type: 'sunset', isSunset: true, offset: 0, latitude: 31.2, longitude: 121.4, filter: { inHoliday: true, day: [1] } }));

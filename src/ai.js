@@ -19,7 +19,7 @@ export function buildSystemPrompt() {
     '节点类型与引脚(E=事件,S=状态,B=双类型):\n' + pinLines,
     'canonical props 键位:\n' + propLines,
     `运算符:${OPERATORS.join(' ')}。布尔用 operator:"=",v1:boolean;dtype 用 "boolean"(禁止 "bool")。`,
-    '计时节点 props.timeout/interval 为毫秒。alarmClock props 形如 {"type":"periodicAlarm","isSunset":false,"hour":7,"minute":30,"second":0,"filter":{}} 或 {"type":"sunset","isSunset":true,"offset":15,"latitude":31.2,"longitude":121.4,"filter":{}};offset 是有符号整数分钟(负=日落/日出前,正=后),isSunset=true 是日落、false 是日出;固定时刻(periodicAlarm)无需坐标,日出日落必须有 latitude/longitude。filter 只用 {}、{"inHoliday":bool}、{"day":[0..6]}(0=周日)。timeRange 用 {"start":"HH:MM:SS","end":"HH:MM:SS","filter":{}}。',
+    '计时节点 props.timeout/interval 为毫秒。alarmClock props 形如 {"type":"periodicAlarm","isSunset":false,"hour":7,"minute":30,"second":0,"filter":{}} 或 {"type":"sunset","isSunset":true,"offset":15,"latitude":31.2,"longitude":121.4,"filter":{}};offset 是有符号整数分钟(负=日落/日出前,正=后),isSunset=true 是日落、false 是日出;固定时刻(periodicAlarm)无需坐标,日出日落必须有 latitude/longitude。filter 只用 {}、{"inHoliday":bool}、{"day":[0..6]}(0=周日);inHoliday 与 day 二选一,day 至少选一天。timeRange 用 {"start":"HH:MM:SS","end":"HH:MM:SS","filter":{}}。',
     'deviceInput 事件模式必须有 props.eiid 与 arguments(无过滤写 []);每个过滤条目 {piid,dtype,operator,v1[,v2]},运算符与数据类型匹配规则同属性比较(include 数组、between 双值)。属性模式用 siid/piid/dtype/operator/v1。',
     'deviceOutput 写属性用 value;执行音箱/AI 类动作用 aiid+ins:[{piid,value}],入参也支持变量引用 {piid,scope,id,dtype}。',
     '设备 did 用占位符 "<设备DID>",urn 用空字符串 "";变量 scope 用 "global",id 用 "<变量ID>"。',
