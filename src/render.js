@@ -26,6 +26,26 @@ const trunc = (s, n) => {
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
 };
 
+// 定时/日出日落卡摘要:固定时刻显示每天 HH:MM;日出日落按 offset 正负显示前/后 N 分钟。
+// 依据 node-catalog.md「时间日期的 canonical 编码」:offset 是有符号整数分钟,负=前,正=后。
+function alarmClockText(p) {
+  if (p.type === 'periodicAlarm') {
+    if (typeof p.hour === 'number' && typeof p.minute === 'number') {
+      const hh = String(p.hour).padStart(2, '0');
+      const mm = String(p.minute).padStart(2, '0');
+      return `每天 ${hh}:${mm}`;
+    }
+    return '定时';
+  }
+  if (p.type === 'sunset') {
+    const kind = p.isSunset ? '日落' : '日出';
+    const off = typeof p.offset === 'number' ? p.offset : 0;
+    if (off === 0) return kind;
+    return off < 0 ? `${kind}前 ${-off} 分钟` : `${kind}后 ${off} 分钟`;
+  }
+  return '定时/日出日落';
+}
+
 export function paramText(node) {
   const p = node.props ?? {};
   const parts = [];
@@ -33,7 +53,7 @@ export function paramText(node) {
   if ((node.type === 'deviceGet' || node.type === 'varGet') && p.operator && p.v1 !== undefined) parts.push(`当值 ${p.operator} ${p.v1}`);
   if (node.type === 'deviceOutput' && p.value !== undefined) parts.push(`设置值 ${p.value}`);
   if (node.type === 'deviceInput' && p.eiid !== undefined) parts.push('事件触发');
-  if (node.type === 'alarmClock' && p.isSunset !== undefined) parts.push(p.isSunset ? '日落' : '日出');
+  if (node.type === 'alarmClock') parts.push(alarmClockText(p));
   if (node.type === 'varGet' && p.id) parts.push(`变量 ${p.id}`);
   return parts.join(' · ');
 }
