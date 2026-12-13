@@ -12,7 +12,7 @@
 - 支持 version-2 载荷与旧版 rules-only 数组(新老两代极客版 .bak 均可打开)
 - **交互式逻辑模拟**:设置设备状态与场景变量 → 触发设备事件/定时/启用触发 → 按虚拟时钟逐步回放执行路径(延时、条件、计数器、顺序事件等),流程图高亮本次触发链路,附事件日志
 - **静态诊断**:无触发源、动作无通路(可能永不执行)、引脚类型错配、悬空边、nop 连边、可选控制引脚未连接提示
-- **节点级 canonical 校验**:dtype/运算符匹配(float 仅 `> < between`、int 枚举用 include、boolean/string 用 =)、between 缺 v2、include 数组、deviceOutput 字面量/变量二选一、时长与计数约束
+- **节点级 canonical 校验**:dtype/运算符匹配(float 仅 `> < between`、int 枚举用 include、boolean/string 用 =)、between 缺 v2、include 数组、deviceOutput 字面量/变量二选一、时长与计数约束、事件过滤逐参数(arguments[] 条目)与动作入参(ins[] 条目)校验、日出日落卡(alarmClock)经纬度/整数分钟 offset/日期过滤校验
 - **语义假设面板**:固件未经实机验证的行为(delay 重复触发、statusLast 复位时点、counter 边界、状态卡真值边沿等)以可切换假设呈现,并在日志中标注
 - **JSON 编辑/创建**:编辑场景 JSON 并实时预览(流程图/解读/诊断/模拟随之刷新);可从模板新建场景,或按节点类型插入 canonical 六段骨架;导出 .bak 后经极客版备份恢复导入网关
 - **AI 写场景**:自然语言描述需求 → 生成场景 JSON(OpenAI 兼容端点,支持 DeepSeek 等;提示词内置节点目录、运算符-数据类型词汇表与合规示例);API Key 仅存本浏览器,只发送给你填写的端点
@@ -64,6 +64,8 @@ node scripts/make-fixture.mjs <你的.bak>  # 生成脱敏测试数据
 ## 语义与免责声明
 
 节点执行语义依据 xgg 的 graph-model.md 整理;固件行为未经全面实机验证,标注"假设"处不代表真实网关行为。本工具是理解与调试辅助,不保证与网关执行结果完全一致。项目与小米公司无关。
+
+日出/日落卡(alarmClock)按 xgg node-catalog.md 的 canonical 编码处理:日落/日出为 `type:"sunset"`(isSunset 区分),offset 是有符号整数分钟(负=前,正=后),必须有经纬度;固定时刻(`periodicAlarm`)无需坐标。经纬度属于家庭私有资料,脱敏导出时归零。
 
 ## 致谢与参考
 

@@ -55,6 +55,33 @@ export const tests = [
     },
   },
   {
+    name: 'cardLabel alarmClock 固定时刻显示每天 HH:MM',
+    fn() {
+      const d = node('x', 'alarmClock', { props: { type: 'periodicAlarm', isSunset: false, hour: 7, minute: 30, second: 0, filter: {} } });
+      const label = cardLabel(d);
+      if (!label.includes('每天 07:30')) throw new Error(`标签: ${label}`);
+    },
+  },
+  {
+    name: 'cardLabel alarmClock 日落前/后按 offset 正负显示',
+    fn() {
+      const before = cardLabel(node('x', 'alarmClock', { props: { type: 'sunset', isSunset: true, offset: -15, latitude: 31.2, longitude: 121.4, filter: {} } }));
+      if (!before.includes('日落前 15 分钟')) throw new Error(`标签: ${before}`);
+      const after = cardLabel(node('x', 'alarmClock', { props: { type: 'sunset', isSunset: true, offset: 15, latitude: 31.2, longitude: 121.4, filter: {} } }));
+      if (!after.includes('日落后 15 分钟')) throw new Error(`标签: ${after}`);
+      const sunrise = cardLabel(node('x', 'alarmClock', { props: { type: 'sunset', isSunset: false, offset: -30, latitude: 31.2, longitude: 121.4, filter: {} } }));
+      if (!sunrise.includes('日出前 30 分钟')) throw new Error(`标签: ${sunrise}`);
+    },
+  },
+  {
+    name: 'cardLabel alarmClock offset 为 0 只显示日出/日落',
+    fn() {
+      const d = node('x', 'alarmClock', { props: { type: 'sunset', isSunset: true, offset: 0, latitude: 31.2, longitude: 121.4, filter: {} } });
+      const label = cardLabel(d);
+      if (!label.includes('日落') || label.includes('分钟')) throw new Error(`标签: ${label}`);
+    },
+  },
+  {
     name: '节点头部分类着色 class(供深色主题覆盖)',
     fn() {
       const svg = renderRuleSvg(rule, layoutGraph(rule));
