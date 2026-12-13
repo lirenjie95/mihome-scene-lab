@@ -214,6 +214,8 @@ function checkDayFilter(node, p, push) {
   if (f.day !== undefined && (!Array.isArray(f.day) || f.day.some((d) => !Number.isInteger(d) || d < 0 || d > 6))) {
     push('error', `${node.type} filter.day 必须是 0..6 的整数数组(0=周日)`);
   }
+  if (f.inHoliday !== undefined && f.day !== undefined) push('error', `${node.type} filter 的 inHoliday 与 day 只能二选一`);
+  if (Array.isArray(f.day) && f.day.length === 0) push('error', `${node.type} filter.day 至少选一天`);
 }
 
 export function validateRule(rule) {
