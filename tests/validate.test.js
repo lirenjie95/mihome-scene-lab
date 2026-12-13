@@ -176,6 +176,20 @@ export const tests = [
     },
   },
   {
+    name: 'alarmClock filter inHoliday 与 day 同时给出报错',
+    fn() {
+      const issues = validateNode(node('alarmClock', { type: 'sunset', isSunset: true, offset: 0, latitude: 31.2, longitude: 121.4, filter: { inHoliday: true, day: [1] } }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('二选一'))) throw new Error(`互斥报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'alarmClock filter.day 为空数组报错',
+    fn() {
+      const issues = validateNode(node('alarmClock', { type: 'sunset', isSunset: true, offset: 0, latitude: 31.2, longitude: 121.4, filter: { day: [] } }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('至少选一天'))) throw new Error(`空数组报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
     name: 'alarmClock props.type 未知报错',
     fn() {
       const issues = validateNode(node('alarmClock', { type: 'timer', filter: {} }));

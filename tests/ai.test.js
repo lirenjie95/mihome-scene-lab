@@ -47,6 +47,15 @@ export const tests = [
     },
   },
   {
+    name: '提示词同步日出日落卡与逐参数过滤契约',
+    fn() {
+      const p = buildSystemPrompt();
+      for (const need of ['有符号整数分钟', 'latitude', '每个过滤条目', '{piid,scope,id,dtype}']) {
+        if (!p.includes(need)) throw new Error(`提示词缺 ${need}`);
+      }
+    },
+  },
+  {
     name: '提示词内嵌示例可通过规范化与节点校验',
     fn() {
       const p = buildSystemPrompt();
