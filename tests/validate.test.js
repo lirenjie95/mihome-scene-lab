@@ -119,4 +119,123 @@ export const tests = [
       }
     },
   },
+  {
+    name: 'alarmClock periodicAlarm 合法零 issue',
+    fn() {
+      const issues = validateNode(node('alarmClock', { type: 'periodicAlarm', isSunset: false, hour: 7, minute: 30, second: 0, filter: {} }));
+      if (issues.length !== 0) throw new Error(`应有 0 issue: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'alarmClock periodicAlarm 缺 hour 报错',
+    fn() {
+      const issues = validateNode(node('alarmClock', { type: 'periodicAlarm', isSunset: false, minute: 30, second: 0, filter: {} }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('hour'))) throw new Error(`缺 hour 报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'alarmClock periodicAlarm hour 越界报错',
+    fn() {
+      const issues = validateNode(node('alarmClock', { type: 'periodicAlarm', isSunset: false, hour: 25, minute: 30, second: 0, filter: {} }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('0..23'))) throw new Error(`hour 越界报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'alarmClock sunset 缺经纬度报错(固定时刻无需坐标)',
+    fn() {
+      const issues = validateNode(node('alarmClock', { type: 'sunset', isSunset: true, offset: -15, filter: {} }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('经纬度'))) throw new Error(`缺经纬度报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'alarmClock sunset 合法零 issue',
+    fn() {
+      const issues = validateNode(node('alarmClock', { type: 'sunset', isSunset: false, offset: -30, latitude: 31.2, longitude: 121.4, filter: { day: [1, 2, 3, 4, 5] } }));
+      if (issues.length !== 0) throw new Error(`应有 0 issue: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'alarmClock sunset offset 非整数报错',
+    fn() {
+      const issues = validateNode(node('alarmClock', { type: 'sunset', isSunset: true, offset: 1.5, latitude: 31.2, longitude: 121.4, filter: {} }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('整数分钟'))) throw new Error(`offset 非整数报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'alarmClock filter.day 越界报错',
+    fn() {
+      const issues = validateNode(node('alarmClock', { type: 'sunset', isSunset: true, offset: 0, latitude: 31.2, longitude: 121.4, filter: { day: [7] } }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('0..6'))) throw new Error(`day 越界报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'alarmClock filter 非法键报错',
+    fn() {
+      const issues = validateNode(node('alarmClock', { type: 'sunset', isSunset: true, offset: 0, latitude: 31.2, longitude: 121.4, filter: { days: [1] } }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('days'))) throw new Error(`非法键报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'alarmClock props.type 未知报错',
+    fn() {
+      const issues = validateNode(node('alarmClock', { type: 'timer', filter: {} }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('periodicAlarm 或 sunset'))) throw new Error(`type 报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'deviceInput 事件过滤 include 非数组报错',
+    fn() {
+      const issues = validateNode(node('deviceInput', { did: 'd1', siid: 2, eiid: 1, arguments: [{ piid: 3, dtype: 'int', operator: 'include', v1: 1 }] }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('arguments[0]') && i.text.includes('数组'))) throw new Error(`过滤报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'deviceInput 事件过滤 between 缺 v2 报错',
+    fn() {
+      const issues = validateNode(node('deviceInput', { did: 'd1', siid: 2, eiid: 1, arguments: [{ piid: 3, dtype: 'float', operator: 'between', v1: 18.5 }] }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('between'))) throw new Error(`between 报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'deviceInput 事件过滤 float 用 = 报错',
+    fn() {
+      const issues = validateNode(node('deviceInput', { did: 'd1', siid: 2, eiid: 1, arguments: [{ piid: 3, dtype: 'float', operator: '=', v1: 1 }] }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('不允许运算符'))) throw new Error(`运算符报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'deviceInput 事件过滤合法零 issue',
+    fn() {
+      const issues = validateNode(node('deviceInput', { did: 'd1', siid: 2, eiid: 1, arguments: [{ piid: 3, dtype: 'float', operator: 'between', v1: 18.5, v2: 26.5 }, { piid: 4, dtype: 'int', operator: 'include', v1: [1, 2, 3] }] }));
+      if (issues.length !== 0) throw new Error(`应有 0 issue: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'deviceInputSetVar 事件绑定缺 scope/id 报错',
+    fn() {
+      const issues = validateNode(node('deviceInputSetVar', { did: 'd1', siid: 2, eiid: 1, arguments: [{ piid: 3, dtype: 'int' }], scope: 'global', id: 'v1' }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('arguments[0]') && i.text.includes('scope/id'))) throw new Error(`绑定报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'deviceOutput ins 条目缺 piid 报错',
+    fn() {
+      const issues = validateNode(node('deviceOutput', { did: 'd1', siid: 7, aiid: 4, ins: [{ value: '打开空调' }] }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('ins[0]') && i.text.includes('piid'))) throw new Error(`piid 报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'deviceOutput ins 条目缺 value 与变量引用报错',
+    fn() {
+      const issues = validateNode(node('deviceOutput', { did: 'd1', siid: 7, aiid: 4, ins: [{ piid: 1 }] }));
+      if (!issues.some((i) => i.level === 'error' && i.text.includes('ins[0]') && i.text.includes('value'))) throw new Error(`入参报错: ${JSON.stringify(issues)}`);
+    },
+  },
+  {
+    name: 'deviceOutput ins 变量引用合法零 issue',
+    fn() {
+      const issues = validateNode(node('deviceOutput', { did: 'd1', siid: 7, aiid: 4, ins: [{ piid: 1, value: 4 }, { piid: 2, scope: 'global', id: 'v1', dtype: 'int' }] }));
+      if (issues.length !== 0) throw new Error(`应有 0 issue: ${JSON.stringify(issues)}`);
+    },
+  },
 ];
