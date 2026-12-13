@@ -1,6 +1,6 @@
-# 开发规范(参考 tool-inspection AGENTS.md 结构制定)
+# 开发规范
 
-结构参考 lirenjie95/tool-inspection 的 AGENTS.md,结合本项目纯前端、零依赖单测的实际制定。
+结合本项目纯前端、零依赖单测的实际制定。
 
 ## 分支约定 / Branching Convention
 
